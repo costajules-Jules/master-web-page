@@ -62,8 +62,8 @@ button{cursor:pointer}
   <div class="hero">
    <div>
     <h1>The Projects of Jules</h1>
-    <p>Getting computers to talk to the real world: cameras, lights, buzzers, boats, bicycles and one very tidy multimeter.</p>
-    <p class="n"><span id="total">57</span> projects on the bench. Follow a wire to its group.</p>
+    <p>Getting computers to talk to the real world: cameras, lights, buzzers, bicycles and one very tidy multimeter.</p>
+    <p class="n"><span id="total">54</span> projects on the bench. Follow a wire to its group.</p>
    </div>
    <svg class="bench" viewBox="0 0 760 566" role="group" aria-label="A Nano board wired to eight groups of projects">
     <g stroke="rgba(0,0,0,.28)" transform="translate(4 6)">
@@ -221,14 +221,14 @@ const G=[
 ["broadcast","Broadcast and show","#ff7d72","Tools for the gallery, the studio floor and the outside broadcast.",[
 ["CuePlot","Cues up to 8 camera operators from a song's waveform. Its relay board can switch the vision mixer too.","Node.js, phones, Arduino relay board","Working",1,"M2 12h2l2-6 3 12 3-15 3 15 3-12 2 6h2"],
 ["J-Prompt","Teleprompter with a mirrored prompt screen, a gallery feed and a control screen. A footswitch lets presenters run it alone. A Voice Assist version that follows the reader's speech is planned.","Multi-screen, hand controller, footswitch","Working",1,"M3 4h18v12H3zM12 16v4M8 20h8M7 8h10M7 12h6"],
-["TallyLAN","Turns phones into camera tally lights. Scan one QR code, pick a camera, and the screen goes red when it is live.","Arduino Nano on mixer GPIO, phones","In progress",1,"M7 2h10v20H7zM11 19h2M12 7a3 3 0 1 0 .1 0"],
+["TallyLAN","Turns phones into camera tally lights. Scan one QR code, pick a camera, and the screen goes red when it is live.","Arduino Nano on mixer GPIO, phones","Completed",1,"M7 2h10v20H7zM11 19h2M12 7a3 3 0 1 0 .1 0"],
 ["NeoSync","A continuous clapper board: a light circles 24 LEDs once a second, then flashes and peeps at the top. Used to sync cameras and replay before live cricket.","Arduino, LED ring, battery, web version","In use",1,"M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2M12 9a3 3 0 1 0 .1 0"],
 ["VL-Ident","Makes line-up tone and a spoken ident, so engineers know which incoming outside-broadcast line is which.","Web page","Built",0,"M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"],
-["LTC Station","Generates and reads timecode at the standard frame rates, with a loop-back test that names the format.","Web page","In progress",0,"M2 6h20v12H2zM6 10v4M10 10v4M12 11v.1M12 14v.1M15 10v4M19 10v4"],
+["LTC Station","Generates and reads timecode at the standard frame rates, with a loop-back test that names the format.","Web page","Completed",0,"M2 6h20v12H2zM6 10v4M10 10v4M12 11v.1M12 14v.1M15 10v4M19 10v4"],
 ["CamPilot Due","Live video and pan/tilt for two Wi-Fi security cameras on one page.","Node.js, ffmpeg, Wi-Fi cameras","Working",0,"M3 7h11v9H3zM14 10l5-3v9l-5-3M8 19v2M5 21h6M7 11.500h3"],
 ["SkoRpIoN-JS Presentation Station","An 8 by 6 matrix of audio playout pads, with fader start over MIDI, playlist mode and saved shows.","Web page, MIDI","Built",0,"M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"],
 ["Cable Cam","The two-winch version is complete. Next is a four-winch 3D version with a plan view and a height slider.","Arduino Nano, then ESP32 with RS485","Version 1 working",1,"M2 3l8 9M22 3l-8 9M8 12h8v6H8zM12 14a1.500 1.500 0 1 0 .1 0"],
-["MIDI over RS485","Carries MIDI much further than a MIDI cable can, with the far end powered down the same cable.","Arduino Pro Micro and Nano","Design stage",1,"M12 3a9 9 0 1 0 .1 0M7 12v.1M8.500 8.500v.1M12 7v.1M15.500 8.500v.1M17 12v.1M10 21v-2h4v2"]]],
+["MIDI over RS485","Carries MIDI much further than a MIDI cable can, with the far end powered down the same cable.","Arduino Pro Micro and Nano","Completed",1,"M12 3a9 9 0 1 0 .1 0M7 12v.1M8.500 8.500v.1M12 7v.1M15.500 8.500v.1M17 12v.1M10 21v-2h4v2"]]],
 ["lighting","Lighting","#ffd23f","Consoles, receivers and drivers that speak DMX.",[
 ["Quantum Lux 512Lx","A 512-channel DMX lighting console in a web page: a full universe.","WebSerial, USB to RS485","Working",1,"M5 3v18M12 3v18M19 3v18M3 8h4M10 15h4M17 6h4"],
 ["Sound to Light","Plays an audio playlist and drives DMX lamps from the music. Fixtures and colour channels are mappable.","Web page, USB to RS485","Working",1,"M9 17V5l10-2v12M9 17a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM19 15a3 3 0 1 1-3-3 3 3 0 0 1 3 3z"],
@@ -236,12 +236,12 @@ const G=[
 ["DMX relay receivers","Switch relays from DMX channels, in 1, 2, 4, 8 and 16-way versions. The 16-way has its own circuit board.","Arduino Nano, RS485, port expander","Working",1,"M3 6h18v12H3zM6 14h4l5-5M15 14h3M6 14v.1"]]],
 ["events","Event games","#ffa656","Big screens, real buttons and a host with a microphone.",[
 ["Kyk Wie Praat","Look Who's Talking: a TV game about kids for four lecterns, being rebuilt round by round from the original Visual Basic version.","Local server, lectern screens, buzzers","In progress",1,"M4 5h16v11h-8l-5 4v-4H4zM8 9h8M8 12h5"],
-["SmartQuiz","A quiz night on the venue's own Wi-Fi. Players answer on their phones, and music questions are made from the playlist.","Node.js, phones, big screen","In progress",0,"M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17v.1M12 2a10 10 0 1 0 .1 0"],
+["SmartQuiz","A quiz night on the venue's own Wi-Fi. Players answer on their phones, and music questions are made from the playlist.","Node.js, phones, big screen","Completed",0,"M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17v.1M12 2a10 10 0 1 0 .1 0"],
 ["True/False buzzer quiz","Heats of ten players with two buttons each. Fast correct answers score more.","32-input Arduino button box","Built for an event",1,"M4 18h16v3H4zM6 18a6 6 0 0 1 12 0M12 12V9M7 5l1 2M17 5l-1 2M12 3v2"],
 ["Image Match","Pictures pop up in pairs. Hit the button when they match, and pay for it when they don't.","Web page, one big button","Built",0,"M3 6h8v12H3zM13 6h8v12h-8zM5 14l2-3 2 3M15 14l2-3 2 3"],
 ["Mission Timer","A superhero-themed start and stop timer with big buttons that can swap ends with the course.","Web page, physical buttons","Built for a client",0,"M12 6a8 8 0 1 0 .1 0M12 10v4l3 2M10 2h4M12 2v4"],
 ["Spin City","Three wheels of fortune on one hub: cash, free play and extras, started and stopped in sequence.","Web page, J-Wheel interface","Working",1,"M12 2a10 10 0 1 0 .1 0M12 5.500a6.500 6.500 0 1 0 .1 0M12 9a3 3 0 1 0 .1 0M12 2v3.500M22 12h-3.500M2 12h3.500M12 18.500V22"],
-["Prize Wheel","A 12-segment spinning wheel in a single HTML file.","Web page","In progress",0,"M12 3a9 9 0 1 0 .1 0M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400"],
+["Prize Wheel","A 12-segment spinning wheel in a single HTML file.","Web page","Built for a client",0,"M12 3a9 9 0 1 0 .1 0M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400"],
 ["DROP IT!","Time your press to release a disk down through ten rows of pins into one of five prize boxes.","Web page, drop button","Working",0,"M12 2a2 2 0 1 0 .1 0M6 9v.1M12 9v.1M18 9v.1M9 13v.1M15 13v.1M3 17v4h18v-4M9 17v4M15 17v4"],
 ["Roulette","A casino wheel in two presses: one spins the wheel, the next sends the ball the other way.","Web page","Built",0,"M12 2a10 10 0 1 0 .1 0M12 6a6 6 0 1 0 .1 0M12 10v4M10 12h4M18.500 8.500v.1"],
 ["NAVIGATOR","A plane climbs and so does the money. Steer into bonus clouds, and bank before it blows up.","Web page","Built for a client",0,"M2 14l19-9-6 16-4-6zM11 15l10-10"],
@@ -261,7 +261,7 @@ const G=[
 ["Footwork","A two-player dance game with arrows, dance pads and a penalty for foot-mashing.","Web page, home-made pad interface","Built",1,"M12 2l4 4h-2v4h-4V6H8zM12 22l4-4h-2v-4h-4v4H8zM2 12l4-4v2h3v4H6v2zM22 12l-4-4v2h-3v4h3v2z"],
 ["Monty Hall simulator","Three doors and one stubborn piece of probability. Stick or switch?","Web page","Built",0,"M2 4h5v17H2zM9.500 4h5v17h-5zM17 4h5v17h-5zM5.500 13v.1M13 13v.1M20.500 13v.1"]]],
 ["simulators","Simulators","#7dcfff","The scenery moves because you do.",[
-["Coast pass ride","A 3D road for a bicycle on an exercise mount. Speed and steering come in, and the hills send eight levels of effort back.","3D web page, WebSerial","In progress",1,"M6 13a4 4 0 1 0 .1 0M18 13a4 4 0 1 0 .1 0M6 17l4-8h6l2 8M10 9l3 8h-7M13 17l3-8M15 6h3M9 7h3"],
+["Coast pass ride","A 3D road for a bicycle on an exercise mount. Speed and steering come in, and the hills send eight levels of effort back.","3D web page, WebSerial","Completed, bike hardware to follow",1,"M6 13a4 4 0 1 0 .1 0M18 13a4 4 0 1 0 .1 0M6 17l4-8h6l2 8M10 9l3 8h-7M13 17l3-8M15 6h3M9 7h3"],
 ["Lake and river row","Links to a Concept2 rowing machine, with a choice of lakes and rivers and ripples off the oars.","3D web page, rowing machine","Built",0,"M2 14h20c-2 3-5 4-10 4s-8-1-10-4zM12 14L5 4M12 14l7-10M2 21c2-1.500 4-1.500 6 0s4 1.500 6 0 4-1.500 8 0"],
 ["Browser Buddy","Fly a 3D model aeroplane with a real R/C transmitter. Its buddy cable plugs into the sound card and works the throttle, rudder, elevator and ailerons.","3D web page, R/C transmitter, gamepad, keyboard or touch","Working",0,"M4 9h16v12H4zM12 9V2M8 13a2 2 0 1 0 .1 0M16 13a2 2 0 1 0 .1 0M10 19h4","https://browser-buddy-rho.vercel.app/","Fly it now"],
 ["Drone simulator","Fly a camera drone over real map imagery, from Paarl Rock and Amanzimtoti to Switzerland and Sweden.","3D web page, gamepad or keyboard","Working",0,"M9 10h6v4H9zM9 10L5 6M15 10l4-4M9 14l-4 4M15 14l4 4M2 6h6M16 6h6M2 18h6M16 18h6M12 12v.1","https://drone-sim-five.vercel.app/","Fly it now"]]],
@@ -271,16 +271,13 @@ const G=[
 ["Test Track","A lap timer that learns a circuit in one slow lap, then compares corner speeds and g-forces on every lap after it.","Phone, tablet, laptop with USB GPS","Working",0,"M5 21V3M5 4h14v9H5M9.500 4v9M14 4v9M5 8.500h14"],
 ["GPS Street Map","A street-level map that follows you, with snapshots that keep your path.","Laptop with USB GPS, tablet","Working",0,"M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16","https://gps-map-zeta.vercel.app/","Open the map"],
 ["Flight Weather Map","Aviation weather for any point on the map. It can key a radio and speak the briefing to pilots near a small airfield.","Open-Meteo, Arduino radio relay","Working",1,"M7 17h10a4 4 0 0 0 0-8 6 6 0 0 0-11-1 4.500 4.500 0 0 0 1 9zM9 20v1M13 20v1M17 20v1","https://map-voiced-weather.vercel.app/","Check the weather"],
-["Route Weather Planner","Pick a start and an end. It works out the route, the weather along it and where it gets dark.","Web page","Working",0,"M5 17a2.500 2.500 0 1 0 .1 0M19 3a2.500 2.500 0 1 0 .1 0M7.500 19.500H16a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h7.500","https://route-planner-lyart.vercel.app/","Plan a route"],
-["Boat speed control","Holds a competition boat at an exact speed by GPS.","GPS, throttle output","On hold",1,"M2 15h19l-3 5H6zM6 15l3-6h5l2 6M2 22h20M17 6h5M19 3l3 3-3 3"]]],
-["instruments","Instruments and workshop","#cfd8d4","For the bench, and for making the other projects.",[
+["Route Weather Planner","Pick a start and an end. It works out the route, the weather along it and where it gets dark.","Web page","Working",0,"M5 17a2.500 2.500 0 1 0 .1 0M19 3a2.500 2.500 0 1 0 .1 0M7.500 19.500H16a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h7.500","https://route-planner-lyart.vercel.app/","Plan a route"]]],
+["instruments","Instruments and workshop","#cfd8d4","For the electronics bench.",[
 ["Fluke 289 CalcMeter","Live meter readings and a scientific calculator as one on-screen instrument.","Web page, optical USB cable","Working",1,"M6 2h12v20H6zM8.500 5h7v4h-7zM12 12a3 3 0 1 0 .1 0M12 15l1.500-2M9 20v.1M15 20v.1"],
-["FLUTE CM-389 CalcMeter","A new product idea: a handheld multimeter with the calculator built in. The simulator runs in a browser.","Web page simulator","Concept",0,"M5 2h14v20H5zM8 5h8v4H8zM8 13v.1M12 13v.1M16 13v.1M8 16v.1M12 16v.1M16 16v.1M8 19v.1M12 19v.1M16 19v.1"],
-["Electronic Workbench","Lay out circuits like slides: real-looking parts on a cutting mat, tidy right-angled wires, and builds that draw themselves.","Single HTML file","Working",0,"M3 4h7v7H3zM14 13h7v7h-7zM10 7.500h7.500V13M6.500 11v5.500H14","https://electronic-workbench.vercel.app/","Open the workbench"],
-["Slice Designer","Draws wheel wedges to exact measurements, so a new brief means new artwork in minutes.","Web page","Built",0,"M12 21L3 6c5-4 13-4 18 0zM5 9.500c4-3 10-3 14 0"]]],
+["Electronic Workbench","Lay out circuits like slides: real-looking parts on a cutting mat, tidy right-angled wires, and builds that draw themselves.","Single HTML file","Working",0,"M3 4h7v7H3zM14 13h7v7h-7zM10 7.500h7.500V13M6.500 11v5.500H14","https://electronic-workbench.vercel.app/","Open the workbench"]]],
 ["home","At home","#ffb0ce","For the lounge, the family and a rainy afternoon.",[
 ["Web Radio","Internet radio with stations picked by genre.","Web page","Live",0,"M3 9h18v12H3zM6 9l11-6M8 12a3 3 0 1 0 .1 0M14 13h4M14 17h4","https://radio-jules.vercel.app","Listen now"],
-["IOK","A phone app that checks you're OK. Miss a check-in, take a fall or press EMERGENCY, and it texts someone for you.","Android app","In progress",0,"M12 21C5 16 2 12 2 8.500A5 5 0 0 1 12 6a5 5 0 0 1 10 2.500C22 12 19 16 12 21zM8 11l3 3 5-5"],
+["IOK","A phone app that checks you're OK. Miss a check-in, take a fall or press EMERGENCY, and it texts someone for you.","Android app","Completed",0,"M12 21C5 16 2 12 2 8.500A5 5 0 0 1 12 6a5 5 0 0 1 10 2.500C22 12 19 16 12 21zM8 11l3 3 5-5"],
 ["Storyteller","Opens an EPUB, PDF or MOBI book and reads it aloud in a voice you choose. It keeps your place for next time.","Web page","Working",0,"M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1zM12 6v14","https://storyteller-reader.vercel.app/","Open Storyteller"],
 ["The Grysbok Gang","Eleven mystery stories for teenagers, set in the Cape and Overberg. Want it read to you? Download the EPUB, then open it in Storyteller.","Book, PDF and EPUB","Written",0,"M5 3h14v18H7a2 2 0 0 1-2-2zM5 19a2 2 0 0 1 2-2h12M9 7h6M9 10h4","grysbok-gang.pdf","Read the PDF","grysbok-gang.epub","Download the EPUB"]]]
 ];
