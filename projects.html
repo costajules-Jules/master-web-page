@@ -223,7 +223,7 @@ const G=[
 ["CuePlot","Cues up to 8 camera operators from a song's waveform. Its relay board can switch the vision mixer too.","Node.js, phones, Arduino relay board","Working",1,"M2 12h2l2-6 3 12 3-15 3 15 3-12 2 6h2","https://youtu.be/PAp-EhV_czk","Watch the video"],
 ["J-Prompt","Teleprompter with a mirrored prompt screen, a gallery feed and a control screen. A footswitch lets presenters run it alone. A Voice Assist version that follows the reader's speech is planned.","Multi-screen, hand controller, footswitch","Working",1,"M3 4h18v12H3zM12 16v4M8 20h8M7 8h10M7 12h6"],
 ["TallyLAN","Turns phones into camera tally lights. Scan one QR code, pick a camera, and the screen goes red when it is live.","Arduino Nano on mixer GPIO, phones","Completed",1,"M7 2h10v20H7zM11 19h2M12 7a3 3 0 1 0 .1 0"],
-["NeoSync","A continuous clapper board: a light circles 24 LEDs once a second, then flashes and peeps at the top. Used to sync cameras and replay before live cricket.","Arduino, LED ring, battery, web version","In use",1,"M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2M12 9a3 3 0 1 0 .1 0"],
+["NeoSync","A continuous clapper board: a light circles 24 LEDs once a second, then flashes and peeps at the top. Used to sync cameras and replay before live cricket. Precision J-Sync is the web page version, for phone, tablet or PC.","Arduino, LED ring, battery","In use",1,"M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2M12 9a3 3 0 1 0 .1 0","j-sync.html","Open Precision J-Sync"],
 ["VL-Ident","Makes line-up tone and a spoken ident, so engineers know which incoming outside-broadcast line is which.","Web page","Built",0,"M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"],
 ["LTC Station","Generates and reads timecode at the standard frame rates, with a loop-back test that names the format.","Web page","Completed",0,"M2 6h20v12H2zM6 10v4M10 10v4M12 11v.1M12 14v.1M15 10v4M19 10v4"],
 ["CamPilot Due","Live video and pan/tilt for two Wi-Fi security cameras on one page.","Node.js, ffmpeg, Wi-Fi cameras","Working",0,"M3 7h11v9H3zM14 10l5-3v9l-5-3M8 19v2M5 21h6M7 11.500h3"],
@@ -356,7 +356,8 @@ const open=(a)=>{from=a;src=a.href;const h=a.closest("article,li,.umd,.tx,.tx2,s
 // Removing the frame stops the game completely: sound, sensors, timers, the lot
 const close=()=>{if(box.hidden)return;const v=wrap.querySelector("video");if(v){v.pause();v.removeAttribute("src");v.load()}wrap.replaceChildren();box.hidden=true;d.body.classList.remove("playing");dispatchEvent(new Event("player-close"));if(from&&from.isConnected)from.focus({preventScroll:true})};
 const back=()=>{const was=!box.hidden;close();if(was&&location.hash==="#play")history.back()};
-d.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a||a.closest("#play"))return;const u=new URL(a.href,location.href);if(!yt(u)&&!/\.mp4$/i.test(u.pathname)&&(u.origin===location.origin||!/\.vercel\.app$/.test(u.hostname)))return;
+d.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a||a.closest("#play"))return;const u=new URL(a.href,location.href);if(u.origin===location.origin&&/\.html$/.test(u.pathname))a.rel="opener"; // so its QUIT can close the tab
+  if(!yt(u)&&!/\.mp4$/i.test(u.pathname)&&(u.origin===location.origin||!/\.vercel\.app$/.test(u.hostname)))return;
   if(!yt(u))a.rel="opener";if(OWN.includes(u.hostname)||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();open(a)});
 $("back").addEventListener("click",back);
 addEventListener("hashchange",()=>{if(location.hash!=="#play")close()}); // the browser's own Back button works too

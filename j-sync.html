@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="J-Sync">
+<meta name="theme-color" content="#000000">
+<title>Precision J-Sync</title>
+<style>
+:root {
+  --bg: #000; --rack: #0d0f11; --key: #191c1f; --line: #2a2f34;
+  --text: #e4e8eb; --dim: #929ba3;
+  --red: #ff1a1a; --green: #3ddc84; --amber: #ffb020;
+  --gap: 14px; --tap: 44px;
+  --num: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: var(--bg); overflow: hidden; }
+body {
+  color: var(--text); font: 500 13px/1.25 "Segoe UI", Roboto, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
+}
+
+/* ---------- Layout: portrait = rack below the dial, landscape = rack beside it ---------- */
+.app {
+  height: 100vh; height: 100dvh; display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+.stage {
+  position: relative; z-index: 10; min-width: 0; min-height: 0; pointer-events: none;
+  padding: calc(10px + env(safe-area-inset-top)) 10px 10px;
+}
+.stage svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#zero { position: absolute; inset: 0; padding: inherit; opacity: 0; will-change: opacity; }
+.rack {
+  position: relative; z-index: 1; background: var(--rack); border-top: 1px solid var(--line);
+  padding: var(--gap); padding-bottom: calc(var(--gap) + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-content: start;
+  transition: opacity .4s; overflow-y: auto;
+}
+.brand, .status, #startBtn { grid-column: 1 / -1; }
+.running.idle .rack { opacity: .3; }
+
+/* Portrait: START shares its row with Fullscreen and QUIT, so the dial keeps its size */
+@media (orientation: portrait) {
+  .rack #startBtn { grid-column: auto; order: 1; }
+  .rack .pair { order: 1; align-self: stretch; }
+  .rack .field { order: 2; }
+}
+@media (min-width: 700px) and (orientation: portrait) {
+  .rack { --gap: 20px; --tap: 52px; padding: 24px 32px; font-size: 15px; }
+}
+@media (max-width: 480px) and (orientation: portrait) {
+  .rack { --gap: 10px; --tap: 40px; }
+  .pair svg { display: none; }
+}
+@media (orientation: landscape) {
+  .app { grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(236px, 26vw, 340px); }
+  .stage { padding: 14px 14px 14px calc(14px + env(safe-area-inset-left)); }
+  .rack {
+    --gap: 20px; grid-template-columns: minmax(0, 1fr); padding: 22px;
+    padding-right: calc(22px + env(safe-area-inset-right));
+    border-top: 0; border-left: 1px solid var(--line);
+  }
+  .rack .keys { display: grid; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .rack { --gap: 12px; padding: 14px; padding-right: calc(14px + env(safe-area-inset-right)); }
+}
+@media (orientation: landscape) and (max-height: 760px) { .rack .keys { display: none; } }
+@media (orientation: landscape) and (max-height: 480px) {
+  .stage { padding-top: 6px; padding-bottom: 6px; }
+  .rack { --gap: 7px; --tap: 36px; padding: 8px 12px; padding-right: calc(12px + env(safe-area-inset-right)); font-size: 12px; }
+  .rack .brand { display: none; }
+}
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 640px) {
+  .app { grid-template-columns: minmax(0, 1fr) clamp(290px, 42vw, 330px); }
+  .rack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .rack .pair { grid-column: 1 / -1; align-self: auto; }
+}
+
+/* ---------- Rack ---------- */
+.brand { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.brand b { font-size: 1.4em; font-weight: 700; letter-spacing: -.01em; }
+.brand span { color: var(--dim); }
+.status { display: grid; grid-template-columns: 1.25fr 1fr 1fr; border: 1px solid var(--line); border-radius: 4px; background: #000; }
+.status div { padding: .45em .65em; min-width: 0; }
+.status div + div { border-left: 1px solid var(--line); }
+.status span { display: block; color: var(--dim); font-size: 11px; }
+.status b { font: 600 1.08em/1.3 var(--num); white-space: nowrap; }
+.good { color: var(--green); } .warn { color: var(--amber); } .bad { color: #ff6a6a; }
+
+button {
+  font: inherit; font-weight: 600; color: var(--text); background: var(--key);
+  border: 1px solid var(--line); border-radius: 4px; min-height: var(--tap); padding: 0 10px;
+  cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
+button:active { background: #30363b; }
+button:focus-visible, input:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
+@media (hover: hover) { button:hover { border-color: #5b646c; } }
+
+#startBtn { min-height: calc(var(--tap) + 6px); font-size: 1.2em; background: var(--text); color: #0a0b0c; border-color: var(--text); }
+.running #startBtn { background: #7a0d0d; border-color: #c22; color: #fff; }
+
+.field { min-width: 0; }
+.head { display: flex; align-items: baseline; justify-content: space-between; color: var(--dim); margin-bottom: 4px; }
+.head button { min-height: 0; padding: 0; border: 0; background: none; font: 600 1.1em var(--num); color: var(--text); }
+.adj { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); gap: 8px; align-items: center; }
+.adj button { padding: 0; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: var(--tap); margin: 0; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; background: #3a4147; border-radius: 2px; }
+input[type=range]::-moz-range-track { height: 4px; background: #3a4147; border-radius: 2px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 24px; margin-top: -10px; border-radius: 2px; background: var(--text); border: 0; }
+input[type=range]::-moz-range-thumb { width: 12px; height: 24px; border-radius: 2px; background: var(--text); border: 0; }
+
+.seg { display: grid; grid-template-columns: 1fr 1fr; }
+.seg.three { grid-template-columns: 1fr 1fr 1fr; }
+.seg button { padding: 0 4px; color: var(--dim); border-radius: 0; }
+.seg button + button { border-left: 0; }
+.seg button:first-child { border-radius: 4px 0 0 4px; }
+.seg button:last-child { border-radius: 0 4px 4px 0; }
+.seg button[aria-pressed=true] { background: #353c42; color: #fff; }
+.pair { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; align-self: end; }
+.pair.solo { grid-template-columns: 1fr; } .pair.solo #fsBtn { display: none; }
+#fsBtn { white-space: normal; line-height: 1.15; }
+#quitBtn { color: #ff8d8d; border-color: #5a2323; }
+.keys { display: none; grid-template-columns: auto 1fr; gap: 4px 12px; color: var(--dim); font-size: 12px; }
+.keys b { font-weight: 600; color: var(--text); }
+@media (hover: none) { .rack .keys { display: none !important; } }
+
+/* ---------- Dial (SVG, so it is sharp at any size) ---------- */
+.lamp { fill: #2b0909; stroke: #451212; stroke-width: 1.5; }
+.lit { opacity: 0; }
+.lit.on { opacity: 1; }
+.tick { stroke: #4b545c; stroke-width: 2; }
+.lbl { fill: #929ba3; font-size: 19px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.plate { fill: #000; stroke: #2a2f34; stroke-width: 1.5; }
+.s { fill: #15181a; }
+.s.on { fill: #f3f6f8; }
+#frames { fill: #f3f6f8; stroke: #000; stroke-width: 9px; stroke-linejoin: round; paint-order: stroke; font: 600 32px var(--num); text-anchor: middle; }
+
+/* White zero-point flash: behind the dial, over the rack. Played by the browser's compositor. */
+#flash { position: fixed; inset: 0; background: #fff; z-index: 5; opacity: 0; pointer-events: none; will-change: opacity; }
+
+#msg {
+  position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: max-content; max-width: 90vw; background: #22272b; border: 1px solid #4b545c; border-radius: 4px;
+  padding: 10px 14px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 30;
+}
+#msg.show { opacity: 1; }
+#quitOverlay {
+  position: fixed; inset: 0; background: #000; z-index: 40; display: none; padding: 24px;
+  flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center;
+}
+#quitOverlay.show { display: flex; }
+#quitOverlay h2 { margin: 0; font-size: 22px; }
+#quitOverlay p { margin: 0; color: var(--dim); max-width: 46ch; font-size: 15px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage"><svg id="dial" viewBox="-300 -300 600 600" role="img" aria-label="Sync dial"></svg><svg id="zero" viewBox="-300 -300 600 600" aria-hidden="true"></svg></main>
+
+  <section class="rack" aria-label="Controls">
+    <div class="brand"><b>Precision J-Sync</b></div>
+    <div class="status">
+      <div><span>Sync</span><b id="stSync">STANDBY</b></div>
+      <div><span>Audio lag</span><b id="stAudio">--</b></div>
+      <div><span>Display</span><b id="stDisp">--</b></div>
+    </div>
+    <button id="startBtn">START</button>
+
+    <div class="field">
+      <div class="head"><label for="trim">Beep delay</label><button id="trimVal" title="Reset to 0 ms"></button></div>
+      <div class="adj">
+        <button id="trimDown" aria-label="Beep earlier"><svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg></button>
+        <input type="range" id="trim" min="-300" max="300" step="5">
+        <button id="trimUp" aria-label="Beep later"><svg viewBox="0 0 16 16"><path d="M2 8h12M8 2v12"/></svg></button>
+      </div>
+    </div>
+    <div class="field">
+      <div class="head"><label for="freq">Beep tone</label><button id="freqVal" title="Reset to 1000 Hz"></button></div>
+      <div class="adj">
+        <button id="freqDown" aria-label="Lower tone"><svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg></button>
+        <input type="range" id="freq" min="200" max="4000" step="10">
+        <button id="freqUp" aria-label="Higher tone"><svg viewBox="0 0 16 16"><path d="M2 8h12M8 2v12"/></svg></button>
+      </div>
+    </div>
+    <div class="field">
+      <div class="head"><span>Frame rate (fps)</span></div>
+      <div class="seg three"><button id="r24">24</button><button id="r25">25</button><button id="r30">30</button></div>
+    </div>
+    <div class="field flash">
+      <div class="head"><span>Flash</span></div>
+      <div class="seg"><button id="flFull">Screen</button><button id="flLed">LED only</button></div>
+    </div>
+    <div class="pair">
+      <button id="fsBtn" aria-label="Fullscreen"><svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span id="fsTxt">Fullscreen</span></button>
+      <button id="quitBtn"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg>QUIT</button>
+    </div>
+    <div class="keys">
+      <b>Space</b><span>Start / stop</span><b>F</b><span>Fullscreen</span>
+      <b>R</b><span>Frame rate</span><b>L</b><span>Flash mode</span><b>Left, right</b><span>Beep delay</span><b>Up, down</b><span>Beep tone</span>
+    </div>
+  </section>
+</div>
+
+<div id="flash"></div>
+<div id="msg" role="status"></div>
+<div id="quitOverlay">
+  <h2>J-Sync stopped</h2>
+  <p id="quitMsg">Sound, animation and screen wake-lock are shut down.</p>
+  <button id="reloadBtn">Start again</button>
+</div>
+
+<script>
+(() => {
+'use strict';
+const RATES = [24, 25, 30];
+let fps = 25;                       // also the number of LEDs: one per frame, one lap per second
+const LOOKAHEAD = 0.6;              // seconds of beeps queued in advance
+
+const $ = id => document.getElementById(id);
+const body = document.body;
+
+// Settings survive a restart. Storage can be blocked (private mode), so never rely on it.
+const store = {
+  num(k, d) { try { const v = parseInt(localStorage.getItem(k), 10); return Number.isFinite(v) ? v : d; } catch (e) { return d; } },
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+// ================= Dial =================
+const dial = $('dial'), lit = [];
+const NS = 'http://www.w3.org/2000/svg';
+function add(tag, attrs, parent = dial, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e); return e;
+}
+const defs = add('defs', {});
+function glow(id, stops) {
+  const g = add('radialGradient', { id }, defs);
+  stops.forEach(([o, c, a]) => add('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, g));
+}
+glow('gRed', [[0, '#ff1a1a', .9], [.4, '#ff1a1a', .45], [1, '#ff1a1a', 0]]);
+glow('gWhite', [[0, '#fff', 1], [.45, '#fff', .75], [1, '#fff', 0]]);
+
+add('path', { d: 'M0 -205V-62', class: 'tick' });
+const ring = add('g', {});
+function buildRing() {
+  ring.textContent = ''; lit.length = 0;
+  const every = fps === 30 ? 5 : 4;               // frame numbers on every 4th or 5th LED
+  for (let i = 0; i < fps; i++) {
+    const a = i / fps * 2 * Math.PI, sx = Math.sin(a), sy = -Math.cos(a);
+    const x = 256 * sx, y = 256 * sy, f = signed(i);
+    add('circle', { cx: x, cy: y, r: 13, class: 'lamp' }, ring);
+    if (f && f % every === 0) add('text', { x: 213 * sx, y: 213 * sy, class: 'lbl' }, ring, (i * 2 === fps ? '+/-' : f > 0 ? '+' : '-') + Math.abs(f));
+    else if (f) add('path', { d: `M${222 * sx} ${222 * sy}L${230 * sx} ${230 * sy}`, class: 'tick' }, ring);
+    const g = add('g', { class: 'lit' }, ring);
+    if (i) {                                      // LED 0 is the white one in #zero
+      add('circle', { cx: x, cy: y, r: 34, fill: 'url(#gRed)' }, g);
+      add('circle', { cx: x, cy: y, r: 13, fill: '#ff1a1a' }, g);
+      add('circle', { cx: x, cy: y, r: 5, fill: '#ffd0d0' }, g);
+    }
+    lit.push(g);
+  }
+}
+add('circle', { cx: 0, cy: -256, r: 90, fill: 'url(#gWhite)' }, $('zero'));
+add('circle', { cx: 0, cy: -256, r: 32, fill: '#fff' }, $('zero'));
+// LED number to frames after (+) or before (-) the zero point
+const signed = i => i < fps / 2 ? i : i - fps;
+add('text', { x: -80, y: -92, class: 'lbl' }, dial, 'Sound early');
+add('text', { x: 80, y: -92, class: 'lbl' }, dial, 'Sound late');
+add('rect', { x: -146, y: -62, width: 292, height: 124, rx: 6, class: 'plate' });
+
+// Seven-segment readout. Only segments that change are touched.
+const W = 42, H = 80, T = 9;
+const hz = y => `M${T / 2 + 1} ${y}l${T / 2} ${-T / 2}H${W - T - 1}l${T / 2} ${T / 2}l${-T / 2} ${T / 2}H${T + 1}z`;
+const vt = (x, y) => `M${x} ${y + 1}l${T / 2} ${T / 2}V${y + H / 2 - T - 1}l${-T / 2} ${T / 2}l${-T / 2} ${-T / 2}V${y + 1 + T / 2}z`;
+const L = T / 2, R = W - T / 2, half = (H - T) / 2;
+const SHAPES = [hz(L), vt(R, L), vt(R, L + half), hz(H - L), vt(L, L + half), vt(L, L), hz(H / 2)];
+const DIGIT = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f];
+function makeDigit(x) {
+  const g = add('g', { transform: `translate(${x} ${-H / 2})` });
+  return { cur: 0, seg: SHAPES.map(d => add('path', { d, class: 's' }, g)) };
+}
+function setDigit(d, mask) {
+  const diff = d.cur ^ mask; if (!diff) return;
+  for (let i = 0; i < 7; i++) if (diff >> i & 1) d.seg[i].classList.toggle('on', !!(mask >> i & 1));
+  d.cur = mask;
+}
+const minus = add('path', { d: 'M-128 -4.5h26v9h-26z', class: 's' });
+const plus = add('path', { d: 'M-119.500 -15h9v9h-9zM-119.500 6h9v9h-9z', class: 's' });
+const digits = [-92, -28, 25, 78].map(makeDigit);
+add('rect', { x: -43, y: 31, width: 9, height: 9, class: 's on' });
+const framesEl = add('text', { x: 0, y: 106, id: 'frames' });
+
+function readout(ms, fr) {
+  const m = Math.abs(ms);
+  setDigit(digits[0], DIGIT[0]);
+  setDigit(digits[1], DIGIT[Math.floor(m / 100) % 10]);
+  setDigit(digits[2], DIGIT[Math.floor(m / 10) % 10]);
+  setDigit(digits[3], DIGIT[m % 10]);
+  minus.classList.toggle('on', ms !== 0); plus.classList.toggle('on', ms > 0);
+  setText(framesEl, (fr > 0 ? '+' : '') + fr + ' fr');
+}
+let lastIdx = -1, fullFlash = true;
+const flashEl = $('flash');
+function showLed(i) {
+  if (i === lastIdx) return;
+  if (lastIdx >= 0) lit[lastIdx].classList.remove('on');
+  if (i >= 0) lit[i].classList.add('on');
+  lastIdx = i;
+}
+
+// Zero-point flash. It is booked up to a second ahead and played by the browser's compositor,
+// so a busy moment in this page cannot make it skip.
+let booked = null;                  // { at, end, anims }
+function cancelFlash() { if (booked) booked.anims.forEach(a => a.cancel()); booked = null; }
+function bookFlash(ts, at) {        // both on the requestAnimationFrame clock, in ms
+  if (booked) {
+    if (ts >= booked.at - 2 * period && ts < booked.end) return;      // playing, or about to
+    if (ts < booked.end && Math.abs(at - booked.at) < 3) return;      // still correct
+    if (ts < booked.end) cancelFlash();                               // delay, rate or clock moved
+  }
+  if (at < ts) return;
+  const len = 1000 / fps, now = document.timeline.currentTime;
+  const anims = [$('zero')].concat(fullFlash ? [flashEl] : []).map(el => {
+    // Dark until the zero point, then a hard cut to white. It runs for the whole wait rather than
+    // using a start delay, because browsers only hand a RUNNING animation to the compositor.
+    const total = at - ts + len, cut = (at - ts) / total;
+    const a = el.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: cut }, { opacity: 1, offset: cut }, { opacity: 1, offset: 1 }], { duration: total });
+    a.startTime = now; return a;
+  });
+  booked = { at, end: at + len, anims };
+}
+
+// ================= Audio =================
+let ctx = null, running = false, starting = false, hasQuit = false;
+let t0 = 0, beat = 0;               // audio time of beep 0, and number of the next beep to queue
+let trimMs = 0, freqHz = 1000;
+const queued = new Set();
+
+async function openAudio() {
+  // On iPhone/iPad this stops the ring/silent switch from muting the beep
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 1500))]);
+  return ctx && ctx.state === 'running';
+}
+// Full level for the whole frame with a hard front edge, so it is easy to line up on a waveform.
+// The sine starts at zero and fades over the last 2 ms, so there is no click.
+function queueBeep(t) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), len = 1 / fps;
+  o.frequency.value = freqHz;
+  g.gain.setValueAtTime(0.9, t);
+  g.gain.setValueAtTime(0.9, t + len - 0.002);
+  g.gain.linearRampToValueAtTime(0, t + len);
+  o.connect(g).connect(ctx.destination);
+  o.start(t); o.stop(t + len);
+  queued.add(o);
+  o.onended = () => { queued.delete(o); g.disconnect(); };
+}
+function silence() {
+  queued.forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
+  queued.clear();
+}
+
+// Clock link: offset between the audio clock AT THE SPEAKER and the screen clock (seconds).
+// Raw readings jitter by several ms, so they are smoothed; a real jump is followed at once.
+let link = null, jitter = 0, latency = 0;
+function updateLink() {
+  const now = performance.now(), cur = ctx.currentTime;
+  let heard = NaN;
+  if (ctx.getOutputTimestamp) {
+    const s = ctx.getOutputTimestamp();
+    if (s && s.performanceTime > 0) heard = s.contextTime + (now - s.performanceTime) / 1000;
+  }
+  // Some browsers return nonsense here: only accept a believable delay
+  if (!(cur - heard > -0.03 && cur - heard < 1)) heard = cur - (ctx.outputLatency || ctx.baseLatency || 0);
+  const raw = heard - now / 1000;
+  if (link === null || Math.abs(raw - link) > 0.06) { link = raw; jitter = 0.02; latency = Math.max(0, cur - heard); }
+  else {
+    jitter += (Math.abs(raw - link) - jitter) * 0.05;
+    link += (raw - link) * 0.04;
+    latency += (Math.max(0, cur - heard) - latency) * 0.04;
+  }
+}
+
+// ================= Main loop =================
+let raf = 0, prevTs = 0, period = 1000 / 60, deltas = [], dropUntil = 0, drops = 0, nextStatus = 0;
+
+function status(sync, cls) {
+  const s = $('stSync'); setText(s, sync); if (s.className !== cls) s.className = cls;
+}
+function loop(ts) {
+  if (!running) return;
+  raf = requestAnimationFrame(loop);
+
+  if (ctx.state !== 'running') {        // phone call, headset change, app in background
+    showLed(-1); cancelFlash(); link = null; prevTs = 0; status('NO AUDIO', 'bad'); return;
+  }
+  // Measure the real refresh rate (median of recent frames)
+  const gap = prevTs ? ts - prevTs : 0; prevTs = ts;
+  if (gap > 2 && gap < 100) {
+    deltas.push(gap);
+    if (deltas.length === 31) { period = deltas.slice().sort((a, b) => a - b)[15]; deltas = []; }
+  }
+  updateLink();
+
+  // Beeps sit on an exact one-second grid of the audio clock
+  const cur = ctx.currentTime;
+  if (t0 + beat < cur) beat = Math.ceil(cur - t0 + 0.005);
+  while (t0 + beat - cur < LOOKAHEAD) queueBeep(t0 + beat++);
+
+  // What is drawn now appears about one refresh later. Aim for the middle of that refresh,
+  // so the picture is never consistently late.
+  const shown = (ts + 1.5 * period) / 1000 + link - t0 + trimMs / 1000;
+  const phase = shown - Math.floor(shown);
+  bookFlash(ts, ts + (1 - phase) * 1000);
+  const idx = Math.floor(phase * fps + 1e-6) % fps;
+  if (lastIdx >= 0 && gap && gap < 1000) {
+    const jump = (idx - lastIdx + fps) % fps;
+    if (jump > 1 && jump < fps - 4 && !trimMoved) { drops++; dropUntil = ts + 3000; }
+  }
+  trimMoved = false;
+  showLed(idx);
+  const fr = signed(idx);
+  readout(Math.round((fr >= 0 ? phase : phase - 1) * 1000), fr);
+
+  if (ts > nextStatus) {
+    nextStatus = ts + 250;
+    if (ts < dropUntil) status('DROPPED', 'warn');
+    else if (jitter > 0.008) status('LOCKING', 'warn');
+    else status('LOCKED', 'good');
+    const a = $('stAudio'); setText(a, Math.round(latency * 1000) + ' ms'); a.className = latency > 0.1 ? 'warn' : '';
+    setText($('stDisp'), Math.round(1000 / period) + ' Hz');
+  }
+}
+let trimMoved = false;
+
+async function start() {
+  if (running || starting || hasQuit) return;
+  starting = true;
+  let ok = false;
+  try { ok = await openAudio(); } catch (e) {}
+  starting = false;
+  if (hasQuit) return;
+  if (!ok) { say('The browser did not open the sound output. Tap START again.'); return; }
+  silence();
+  running = true; body.classList.add('running');
+  $('startBtn').textContent = 'STOP';
+  link = null; prevTs = 0; deltas = []; dropUntil = 0; nextStatus = 0; beat = 0;
+  t0 = ctx.currentTime + 0.15;
+  wake(); keepAwake();
+  raf = requestAnimationFrame(loop);
+}
+function stop() {
+  running = false; cancelAnimationFrame(raf);
+  silence(); showLed(-1); cancelFlash(); readout(0, 0);
+  body.classList.remove('running', 'idle'); clearTimeout(idleTimer);
+  $('startBtn').textContent = 'START';
+  status('STANDBY', '');
+  if (lock) { lock.release().catch(() => {}); lock = null; }
+}
+$('startBtn').onclick = () => running ? stop() : start();
+
+// ================= Settings =================
+function setTrim(ms) {
+  trimMs = clamp(Math.round(ms / 5) * 5, -300, 300); trimMoved = true;
+  store.set('jsync_beep_delay', trimMs);
+  $('trim').value = trimMs; $('trimVal').textContent = (trimMs > 0 ? '+' : '') + trimMs + ' ms';
+}
+function setFreq(hz, test) {
+  freqHz = clamp(Math.round(hz / 10) * 10, 200, 4000);
+  store.set('jsync_beep_freq', freqHz);
+  $('freq').value = freqHz; $('freqVal').textContent = freqHz + ' Hz';
+  if (test && !running && !hasQuit) openAudio().then(ok => { if (ok && !running && !hasQuit) { silence(); queueBeep(ctx.currentTime + 0.02); } }).catch(() => {});
+}
+function setRate(n) {
+  fps = RATES.includes(n) ? n : 25; store.set('jsync_fps', fps);
+  showLed(-1); cancelFlash(); buildRing(); trimMoved = true;
+  RATES.forEach(v => $('r' + v).setAttribute('aria-pressed', v === fps));
+}
+function setFlash(full) {
+  fullFlash = full; store.set('jsync_full_flash', full);
+  $('flFull').setAttribute('aria-pressed', full); $('flLed').setAttribute('aria-pressed', !full);
+  cancelFlash();
+}
+// Tap for one step, hold to run
+let holdTimer = 0;
+function holdable(id, fn) {
+  const b = $(id); let held = false;
+  const end = () => { clearInterval(holdTimer); clearTimeout(holdTimer); };
+  b.addEventListener('pointerdown', () => {
+    held = false; end();
+    holdTimer = setTimeout(() => { held = true; holdTimer = setInterval(fn, 60); }, 400);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => b.addEventListener(e, end));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', () => { if (!held) fn(); held = false; });
+}
+holdable('trimDown', () => setTrim(trimMs - 5));
+holdable('trimUp', () => setTrim(trimMs + 5));
+holdable('freqDown', () => setFreq(freqHz - 10, true));
+holdable('freqUp', () => setFreq(freqHz + 10, true));
+$('trim').oninput = e => setTrim(+e.target.value);
+$('freq').oninput = e => setFreq(+e.target.value, false);
+$('freq').onchange = e => setFreq(+e.target.value, true);
+$('trimVal').onclick = () => setTrim(0);
+$('freqVal').onclick = () => setFreq(1000, true);
+RATES.forEach(v => { $('r' + v).onclick = () => setRate(v); });
+$('flFull').onclick = () => setFlash(true);
+$('flLed').onclick = () => setFlash(false);
+
+// ================= Screen, keys, housekeeping =================
+let msgTimer = 0, idleTimer = 0, lock = null;
+function say(t, ms = 4500) {
+  const m = $('msg'); m.textContent = t; m.classList.add('show');
+  clearTimeout(msgTimer); msgTimer = setTimeout(() => m.classList.remove('show'), ms);
+}
+function wake() {                       // controls dim after 3 s of running, any touch brings them back
+  body.classList.remove('idle'); clearTimeout(idleTimer);
+  if (running) idleTimer = setTimeout(() => body.classList.add('idle'), 3000);
+}
+async function keepAwake() {
+  if (lock || !running) return;
+  try {
+    const l = await navigator.wakeLock.request('screen');
+    if (!running) { l.release().catch(() => {}); return; }
+    lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; });
+  } catch (e) { if (document.visibilityState === 'visible') say('This browser cannot keep the screen on. Set screen timeout to its longest.'); }
+}
+function onVisible() {
+  if (document.visibilityState !== 'visible' || !running) return;
+  prevTs = 0; link = null; keepAwake();
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+}
+function onPointer() {
+  wake();
+  if (running && ctx.state !== 'running') ctx.resume().catch(() => {});
+}
+const root = document.documentElement;
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function leaveFull() { const f = document.exitFullscreen || document.webkitExitFullscreen; if (f && isFull()) Promise.resolve(f.call(document)).catch(() => {}); }
+function toggleFull() {
+  if (isFull()) return leaveFull();
+  const f = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (f) Promise.resolve(f.call(root)).catch(() => {});
+  else say('On iPhone: tap Share, then Add to Home Screen, and open J-Sync from there.', 7000);
+}
+function onFull() { $('fsTxt').textContent = isFull() ? 'Exit Fullscreen' : 'Fullscreen'; $('fsBtn').setAttribute('aria-label', isFull() ? 'Exit fullscreen' : 'Fullscreen'); }
+$('fsBtn').onclick = toggleFull;
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.querySelector('.pair').classList.add('solo');
+
+function onKey(e) {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  wake();
+  const k = e.key, onInput = e.target.tagName === 'INPUT';
+  if (k === ' ' || 'flr'.includes(k.toLowerCase())) {
+    if (e.repeat) { e.preventDefault(); return; }
+    if (k === ' ' && e.target.tagName === 'BUTTON') return;     // the focused button handles it
+    e.preventDefault();
+    if (k === ' ') running ? stop() : start();
+    else if (k.toLowerCase() === 'f') toggleFull();
+    else if (k.toLowerCase() === 'r') setRate(RATES[(RATES.indexOf(fps) + 1) % RATES.length]);
+    else setFlash(!fullFlash);
+  } else if (!onInput && k.startsWith('Arrow')) {
+    e.preventDefault();
+    if (k === 'ArrowLeft') setTrim(trimMs - 5); else if (k === 'ArrowRight') setTrim(trimMs + 5);
+    else setFreq(freqHz + (k === 'ArrowUp' ? 10 : -10), true);
+  }
+}
+// After a mouse or finger press, drop focus so Space always means start/stop
+function onClick(e) { if (e.detail > 0) { const b = e.target.closest('button,input'); if (b) b.blur(); } }
+
+const listeners = [
+  [document, 'visibilitychange', onVisible], [document, 'fullscreenchange', onFull], [document, 'webkitfullscreenchange', onFull],
+  [document, 'keydown', onKey], [document, 'pointerdown', onPointer], [document, 'pointermove', wake], [document, 'click', onClick]
+];
+listeners.forEach(([t, e, f]) => t.addEventListener(e, f));
+
+function quit() {
+  if (hasQuit) return;
+  hasQuit = true; stop();
+  listeners.forEach(([t, e, f]) => t.removeEventListener(e, f));
+  clearTimeout(msgTimer); clearTimeout(holdTimer); clearInterval(holdTimer); $('msg').classList.remove('show');
+  if (ctx) { ctx.close().catch(() => {}); ctx = null; }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {}
+  leaveFull();
+  $('quitOverlay').classList.add('show');
+  setTimeout(() => {
+    window.close();
+    setTimeout(() => { $('quitMsg').textContent = 'Sound, animation and screen wake-lock are shut down. You can close this tab now.'; }, 400);
+  }, 200);
+}
+$('quitBtn').onclick = quit;
+$('reloadBtn').onclick = () => location.reload();
+
+setTrim(store.num('jsync_beep_delay', 0));
+setFreq(store.num('jsync_beep_freq', 1000), false);
+setRate(store.num('jsync_fps', 25));
+setFlash(store.get('jsync_full_flash') !== 'false');
+readout(0, 0);
+})();
+</script>
+</body>
+</html>
