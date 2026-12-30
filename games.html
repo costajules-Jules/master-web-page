@@ -191,7 +191,7 @@ body.playing{overflow:hidden}body.playing #page{visibility:hidden}
 {
 // PLAYER: anything of mine on vercel.app opens here, under a Back bar that always works.
 const $=i=>document.getElementById(i),box=$("play"),wrap=$("pw"),d=document;let from=null,src="";
-const OWN=["electronic-workbench.vercel.app","route-planner-lyart.vercel.app","gps-speed-lyart.vercel.app","map-voiced-weather.vercel.app","gps-map-zeta.vercel.app"]; // these save work or use GPS, so they get a tab of their own
+const OWN=["electronic-workbench.vercel.app","route-planner-lyart.vercel.app","gps-speed-lyart.vercel.app","map-voiced-weather.vercel.app","gps-map-zeta.vercel.app","storyteller-reader.vercel.app"]; // these save work or use GPS, so they get a tab of their own
 const full=()=>d.fullscreenElement||d.webkitFullscreenElement;
 const blocked=()=>{wrap.innerHTML='<div id="miss"><p>This one needs a tab of its own here. Close that tab to come back.</p><a target="_blank" rel="opener">Open it</a></div>';wrap.querySelector("a").href=src};
 d.addEventListener("securitypolicyviolation",e=>{if(!box.hidden&&/frame|child|default/.test(e.effectiveDirective||e.violatedDirective))blocked()});
@@ -203,7 +203,7 @@ const open=(a)=>{from=a;src=a.href;const h=a.closest("article,li,.umd,.tx,.tx2,s
 // Removing the frame stops the game completely: sound, sensors, timers, the lot
 const close=()=>{if(box.hidden)return;wrap.replaceChildren();box.hidden=true;d.body.classList.remove("playing");dispatchEvent(new Event("player-close"));if(from&&from.isConnected)from.focus({preventScroll:true})};
 const back=()=>{const was=!box.hidden;close();if(was&&location.hash==="#play")history.back()};
-d.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a||a.closest("#play")||!/\.vercel\.app$/.test(new URL(a.href,location.href).hostname))return;
+d.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a||a.closest("#play")||new URL(a.href,location.href).origin===location.origin||!/\.vercel\.app$/.test(new URL(a.href,location.href).hostname))return;
   a.rel="opener";if(OWN.includes(new URL(a.href).hostname)||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();open(a)});
 $("back").addEventListener("click",back);
 addEventListener("hashchange",()=>{if(location.hash!=="#play")close()}); // the browser's own Back button works too

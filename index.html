@@ -220,7 +220,7 @@ const LINKS={projects:"projects.html",games:"games.html"};
 document.querySelectorAll("[data-go]").forEach(a=>a.href=LINKS[a.dataset.go]);
 
 const $=i=>document.getElementById(i),P=Math.PI,T=P*2,S=Math.sin,C=Math.cos,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-let still=calm; // calm: this computer asks for no animation, so wait for the auto cut button
+let still=false; // starts by itself on every computer; where animation effects are off (calm), Stop auto cut freezes everything
 const rnd=n=>{const x=S(n*127.1)*43758.5453;return x-Math.floor(x)};
 const grad=(c,x,y,X,Y,...s)=>{const g=c.createLinearGradient(x,y,X,Y);s.forEach((k,i)=>g.addColorStop(i/(s.length-1),k));return g};
 const poly=(c,f,p)=>{c.fillStyle=f;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()};
