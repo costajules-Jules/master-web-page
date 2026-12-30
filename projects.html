@@ -179,7 +179,8 @@ button{cursor:pointer}
 .list p{margin-top:5px}
 .list .t{color:var(--dim);font-size:15px;margin-top:6px}
 .list .t b{color:var(--ink);font-weight:600}
-.list a{font-weight:600;text-underline-offset:3px}
+.list a{font-weight:600;text-underline-offset:3px;white-space:nowrap}
+.list .go{display:flex;flex-wrap:wrap;gap:6px 32px;margin-top:8px}
 #none{padding-block:70px;text-align:center;font-size:20px}
 @media(max-width:960px){.grp .in{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.list{grid-template-columns:minmax(0,1fr)}.list li{gap:14px}}
@@ -280,12 +281,12 @@ const G=[
 ["home","At home","#ffb0ce","For the lounge, the family and a rainy afternoon.",[
 ["Web Radio","Internet radio with stations picked by genre.","Web page","Live",0,"M3 9h18v12H3zM6 9l11-6M8 12a3 3 0 1 0 .1 0M14 13h4M14 17h4","https://radio-jules.vercel.app","Listen now"],
 ["IOK","A phone app that checks you're OK. Miss a check-in, take a fall or press EMERGENCY, and it texts someone for you.","Android app","In progress",0,"M12 21C5 16 2 12 2 8.500A5 5 0 0 1 12 6a5 5 0 0 1 10 2.500C22 12 19 16 12 21zM8 11l3 3 5-5"],
-["Storyteller","Opens an EPUB or PDF book and reads it aloud in a voice you choose.","Web page","In progress",0,"M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1zM12 6v14"],
-["The Grysbok Gang","Eleven mystery stories for teenagers, set in the Cape and Overberg.","Book, PDF and EPUB","Written",0,"M5 3h14v18H7a2 2 0 0 1-2-2zM5 19a2 2 0 0 1 2-2h12M9 7h6M9 10h4","grysbok-gang.pdf","Read the PDF","grysbok-gang.epub","Download the EPUB"]]]
+["Storyteller","Opens an EPUB, PDF or MOBI book and reads it aloud in a voice you choose. It keeps your place for next time.","Web page","Working",0,"M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1zM12 6v14","https://storyteller-reader.vercel.app/","Open Storyteller"],
+["The Grysbok Gang","Eleven mystery stories for teenagers, set in the Cape and Overberg. Want it read to you? Download the EPUB, then open it in Storyteller.","Book, PDF and EPUB","Written",0,"M5 3h14v18H7a2 2 0 0 1-2-2zM5 19a2 2 0 0 1 2-2h12M9 7h6M9 10h4","grysbok-gang.pdf","Read the PDF","grysbok-gang.epub","Download the EPUB"]]]
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-$("groups").innerHTML=G.map(([id,name,col,sub,list])=>`<section class="grp" id="${id}" style="--w:${col}"><div class="in"><div class="hd"><div class="plug" aria-hidden="true"><i></i><b></b><u></u></div><h2>${esc(name)}</h2><p>${esc(sub)}</p></div><ul class="list">${list.map(([n,d,t,s,h,p,l,go,l2,go2])=>`<li data-h="${h}" data-s="${esc((n+" "+d+" "+t+" "+s+" "+name).toLowerCase())}"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${p}"/></svg></div><div><h3>${esc(n)}</h3><p>${esc(d)}</p><p class="t"><b>${esc(s)}.</b> ${esc(t)}.</p>${l?`<p><a href="${esc(l)}" target="_blank" rel="noopener">${esc(go)}</a>${l2?` &nbsp; <a href="${esc(l2)}" download>${esc(go2)}</a>`:""}</p>`:""}</div></li>`).join("")}</ul></div></section>`).join("");
+$("groups").innerHTML=G.map(([id,name,col,sub,list])=>`<section class="grp" id="${id}" style="--w:${col}"><div class="in"><div class="hd"><div class="plug" aria-hidden="true"><i></i><b></b><u></u></div><h2>${esc(name)}</h2><p>${esc(sub)}</p></div><ul class="list">${list.map(([n,d,t,s,h,p,l,go,l2,go2])=>`<li data-h="${h}" data-s="${esc((n+" "+d+" "+t+" "+s+" "+name).toLowerCase())}"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${p}"/></svg></div><div><h3>${esc(n)}</h3><p>${esc(d)}</p><p class="t"><b>${esc(s)}.</b> ${esc(t)}.</p>${l?`<p class="go"><a href="${esc(l)}" target="_blank" rel="noopener">${esc(go)}</a>${l2?`<a href="${esc(l2)}" download>${esc(go2)}</a>`:""}</p>`:""}</div></li>`).join("")}</ul></div></section>`).join("");
 
 const items=[...document.querySelectorAll(".list li")],secs=[...document.querySelectorAll(".grp")];
 $("total").textContent=items.length;
@@ -344,7 +345,7 @@ body.playing{overflow:hidden}body.playing #page{visibility:hidden}
 {
 // PLAYER: anything of mine on vercel.app opens here, under a Back bar that always works.
 const $=i=>document.getElementById(i),box=$("play"),wrap=$("pw"),d=document;let from=null,src="";
-const OWN=["electronic-workbench.vercel.app","route-planner-lyart.vercel.app","gps-speed-lyart.vercel.app","map-voiced-weather.vercel.app","gps-map-zeta.vercel.app"]; // these save work or use GPS, so they get a tab of their own
+const OWN=["electronic-workbench.vercel.app","route-planner-lyart.vercel.app","gps-speed-lyart.vercel.app","map-voiced-weather.vercel.app","gps-map-zeta.vercel.app","storyteller-reader.vercel.app"]; // these save work or use GPS, so they get a tab of their own
 const full=()=>d.fullscreenElement||d.webkitFullscreenElement;
 const blocked=()=>{wrap.innerHTML='<div id="miss"><p>This one needs a tab of its own here. Close that tab to come back.</p><a target="_blank" rel="opener">Open it</a></div>';wrap.querySelector("a").href=src};
 d.addEventListener("securitypolicyviolation",e=>{if(!box.hidden&&/frame|child|default/.test(e.effectiveDirective||e.violatedDirective))blocked()});
