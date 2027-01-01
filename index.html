@@ -53,7 +53,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bus .hd{display:flex;align-items:center;gap:16px;margin-bottom:10px;color:var(--dim);font-size:16px}
 .bus .hd button{margin-left:auto;white-space:nowrap;min-height:44px;padding:0 14px;border:1px solid var(--edge);background:var(--rack);border-radius:4px;color:#fff;font-size:15px}
 .bus .hd button:hover{background:#fff;color:#14171b}
-#src{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+#src{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:12px}
 #src button{display:block;text-align:left;padding:4px;background:#0a0c0e;border:1px solid var(--edge);border-radius:5px;font-size:14px;line-height:1.2;font-weight:500}
 #src .m{display:block;aspect-ratio:16/9;overflow:hidden;background:#000}
 #src .l{display:flex;align-items:center;gap:7px;padding:7px 4px 4px;min-height:42px}
@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #src button:hover{border-color:#fff}
 #src [aria-pressed=true]{background:var(--red);border-color:var(--red)}
 #src [aria-pressed=true] .l::before{background:#fff}
-@media(max-width:1080px){#src{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1080px){#src{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:28px}.hero .role{margin-top:18px}}
 @media(max-width:560px){#src{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px}#src button{flex:0 0 146px;scroll-snap-align:start}.umd{min-height:128px}.top nav{gap:0 18px}}
 </style>
@@ -320,14 +320,15 @@ const shot=(k,fx,fy,z=1.1)=>(c,w,h,t)=>{const m=pic[k];if(!m||!m.naturalWidth){c
   const q=z+.05*S(t*.33),e=Math.max(w/m.naturalWidth,h/m.naturalHeight)*q,W=m.naturalWidth*e,H=m.naturalHeight*e,X=Math.min(1,Math.max(0,fx+.35*S(t*.21))),Y=Math.min(1,Math.max(0,fy+.12*S(t*.27+1)));
   c.imageSmoothingQuality="high";c.drawImage(m,(w-W)*X,(h-H)*Y,W,H)};
 // Games panel: the screenshots in turn, each with its name
-const reel=[["Anything Goes Grand Prix",shot("race",.5,.6)],["Tabletop Grand Prix",shot("slot",.45,.6)],["Havana Bangers",shot("havana",.5,.75)],["Offshore Duel",shot("boats",.5,.55)],["Hillbilly Hunters",shot("ducks",.4,.3)],["Castleburn Trout",shot("trout",.5,.4)],["Drone Simulator",shot("drone",.5,.6)],["Fowl Play",shot("fowl",.5,.45)],["Navigator",shot("navigator",.7,.35)],["Browser Buddy",shot("buddy",.5,.85)]];
+const reel=[["Tabletop Grand Prix",shot("slot",.45,.6)],["Anything Goes Grand Prix",shot("race",.5,.6)],["Havana Bangers",shot("havana",.5,.75)],["Offshore Duel",shot("boats",.5,.55)],["Hillbilly Hunters",shot("ducks",.4,.3)],["Castleburn Trout",shot("trout",.5,.4)],["Drone Simulator",shot("drone",.5,.6)],["Fowl Play",shot("fowl",.5,.45)],["Navigator",shot("navigator",.7,.35)],["Browser Buddy",shot("buddy",.5,.85)]];
 const show=(c,w,h,t)=>{const H=h*.7,L=5,p=t/L,i=Math.floor(p),f=(p-i)*L,k=Math.min(1,f/.8),A=reel[i%reel.length],B=reel[(i+reel.length-1)%reel.length];
   c.save();c.beginPath();c.rect(0,0,w,H);c.clip();if(k<1&&i)B[1](c,w,H,t);c.globalAlpha=i?k:1;A[1](c,w,H,t);c.restore();c.fillStyle="#0a0c0e";c.fillRect(0,H,w,h-H);
   const s=Math.max(20,Math.min(w,h)*.036);font(c,s);c.textAlign="left";const W=c.measureText(A[0]).width;c.fillStyle="#e8251a";c.fillRect(0,s*1.2,W+s*2.2,s*2);c.fillStyle="#fff";c.fillText(A[0],s*1.1,s*2.55)};
 
 const src=[
  ["CuePlot",cue,"Song-driven camera cues. Up to 8 operators get a countdown on their phones, then a red screen while they are live."],
- ["Grand Prix",shot("race",.5,.62,1.22),"Anything Goes Grand Prix: karts, dogs and overloaded mountain buses race in 3D.","https://anything-goes-sepia.vercel.app/"],
+ ["Tabletop Grand Prix",shot("slot",.45,.6,1.12),"The toy slot-car set you remember, in 3D, with 8 cars and 12 circuits.","https://tabletop-grand-prix.vercel.app/","Tabletop GP"],
+ ["Anything Goes Grand Prix",shot("race",.5,.62,1.22),"Karts, dogs and overloaded mountain buses race in 3D.","https://anything-goes-sepia.vercel.app/","Anything Goes"],
  ["NeoSync",ring,"A continuous clapper board. The light circles 24 LEDs once a second, then flashes and peeps at the top."],
  ["Quantum Lux",beams,"A 512-channel DMX lighting console that runs in a web page: one full universe."],
  ["Hillbilly Hunters",shot("ducks",.42,.35,1.12),"Duck hunting with attitude, for desktop and phone.","https://hillbilly-hunters.vercel.app/"],
@@ -335,7 +336,7 @@ const src=[
  ["LTC Station",ltc,"Generates and reads SMPTE timecode. The trace is this moment's time, encoded as all 80 bits."],
  ["Browser Buddy",shot("buddy",.5,.8,1.12),"A model aeroplane simulator you can fly with a real R/C transmitter, a gamepad or a phone.","https://browser-buddy-rho.vercel.app/"]
 ];
-$("src").innerHTML=src.map(([n],i)=>`<button type="button" id="s${i}"><span class="m"><canvas aria-hidden="true"></canvas></span><span class="l">${n}</span></button>`).join("");
+$("src").innerHTML=src.map(([n,,,,s],i)=>`<button type="button" id="s${i}"><span class="m"><canvas aria-hidden="true"></canvas></span><span class="l">${s||n}</span></button>`).join("");
 const btn=src.map((_,i)=>$("s"+i));
 let on=0,was=-1,cutAt=-9,auto=!still,now=0,next=7,running=!still;
 const take=(i,user)=>{if(i!==on){was=on;on=i;cutAt=now}
@@ -347,6 +348,9 @@ const vis=new Map(),io=new IntersectionObserver(es=>es.forEach(e=>vis.set(e.targ
 const mk=(el,cap)=>{const o={el,c:el.getContext("2d"),w:0,h:0,last:-9};vis.set(el,true);io.observe(el);const ro=new ResizeObserver(()=>{const r=el.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,cap);if(!r.width)return;o.w=el.width=Math.round(r.width*d);o.h=el.height=Math.round(r.height*d);o.last=-9;if(still)requestAnimationFrame(frame)});ro.observe(el);return o};
 const pg=mk($("pgm"),2),th=btn.map(b=>mk(b.querySelector("canvas"),1.5)),g1=mk($("g1"),1.5),g2=mk($("g2"),1.5);
 const paint=(o,f,t,gap)=>{if(!o.w||!vis.get(o.el)||now-o.last<gap)return;o.last=now;f(o.c,o.w,o.h,t)};
+// The games panel waits for its first picture until someone can see it, and starts again each time they come back
+let seen=false,reel0=0;
+new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)seen=false;else if(!seen&&e.intersectionRatio>=.3){seen=true;reel0=now}}),{threshold:[0,.3]}).observe($("g2"));
 let base=performance.now(),raf=0;
 const frame=ms=>{
   now=(ms-base)/1000;if(now<0)now=0;const t=still?3.3:now+3.3;
@@ -354,7 +358,7 @@ const frame=ms=>{
   const k=still?1:Math.min(1,(now-cutAt)/.5);
   if(pg.w&&vis.get(pg.el)){if(k<1&&was>=0){src[was][1](pg.c,pg.w,pg.h,t);pg.c.save();pg.c.beginPath();const x=pg.w*(k*k*(3-2*k));pg.c.rect(0,0,x,pg.h);pg.c.clip();src[on][1](pg.c,pg.w,pg.h,t);pg.c.restore();pg.c.fillStyle="#fff";pg.c.fillRect(x-2,0,4,pg.h)}else src[on][1](pg.c,pg.w,pg.h,t)}
   th.forEach((o,i)=>paint(o,src[i][1],t,still?0:.07+i*.004));
-  paint(g1,board,t,still?0:.03);paint(g2,show,now,still?0:.03);
+  paint(g1,board,t,still?0:.03);paint(g2,show,seen?Math.max(0,now-reel0):0,still?0:.03);
 };
 for(const k in SHOTS){const m=new Image();m.onload=()=>{pic[k]=m;if(still)frame(performance.now())};m.src=SHOTS[k]}
 const loop=ms=>{if(!running)return;frame(ms);raf=requestAnimationFrame(loop)};
